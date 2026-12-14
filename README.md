@@ -47,6 +47,10 @@ Opens on http://localhost:5173. API calls to `/api/*` are proxied to the backend
 6. Show the dashboard listing both, with the lost/found filter.
 7. Mention what's next: Sprint 2 adds Cloudinary image upload, the rule-based matching engine, and the hidden verification field.
 
-## Not yet done
-- No automated tests yet — can mention this is planned alongside Sprint 2/3 as features stabilize.
-- No frontend form validation beyond HTML5 `required` — can be tightened later.
+## Future Improvements
+
+- Implement automated unit and integration testing.
+- Strengthen frontend and backend input validation.
+- Improve application performance and error handling.
+- Enhance the item-matching mechanism for more accurate results.
+- Introduce additional usability and accessibility improvements.
