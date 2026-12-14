@@ -1,121 +1,122 @@
-# LoKey – Campus Lost & Found Management System
+# LoKey — Campus Lost & Found Management System
 
-LoKey is a web-based Campus Lost & Found Management System designed to help students report, search for, and recover lost belongings within a college campus.
+A MERN-stack web app where students, faculty and staff of a campus can report lost and found items, get automatic match suggestions, and claim items through a verification flow. Admins moderate the platform, handle flagged posts and users, and chase up found items that have not been handed over.
 
-The platform provides a centralized system for managing lost and found reports, improving communication between students, and simplifying the item recovery process.
+## Tech stack
+- **Frontend:** React 18 (Vite), React Router, Axios
+- **Backend:** Node.js, Express, MongoDB (Mongoose)
+- **Auth:** bcryptjs password hashing, JWT, email OTP password reset
+- **Image storage:** Multer (in-memory) → Cloudinary
+- **Email:** Nodemailer (Gmail or any SMTP service)
 
-## Tech Stack
+## Current status
 
-**Frontend**
-- React.js
-- Vite
-- React Router
-- Axios
-- HTML5 and CSS3
+### Implemented
+**Accounts & auth**
+- Registration restricted to campus email addresses (`@mgits.ac.in`) with a role (student / faculty / staff) and phone number
+- Login with bcrypt + JWT; separate admin login
+- Forgot / reset password via emailed OTP
+- Suspended users are blocked from the system
 
-**Backend**
-- Node.js
-- Express.js
-- MongoDB
-- Mongoose
-- JWT Authentication
-- bcryptjs
+**Reporting**
+- Report lost or found items (title, description, category, location, date, contact info) with optional image upload (Cloudinary, 12 MB limit, images only)
+- Dashboard with item listing and lost/found filtering
+- Item detail / edit page; users can view, edit and delete their own reports
+- Profile page showing user details and "my reports" / "my claims"
 
-## Implemented Features – Sprint 1
+**Matching**
+- Rule-based match score (0–100) between lost and found items: category (35), location (25), keyword similarity (25), date proximity (15)
+- "Potential matches" modal on an item (threshold: score ≥ 35)
+- Users are notified when a likely match is posted
 
-- **User Registration:** Registration using institutional campus email addresses.
-- **Secure Authentication:** Password hashing using bcrypt and JWT-based authentication.
-- **Lost Item Reporting:** Students can report items they have lost.
-- **Found Item Reporting:** Students can report items they have found.
-- **Item Listing:** View reported lost and found items.
-- **Search and Filtering:** Search and filter items based on their details and status.
-- **Role-Based Access:** Separate access for students and administrators.
-- **Claim Verification:** Supports verification during the item recovery process.
-- **User Management:** Administrative functionality for managing users.
-- **Notifications:** Notification functionality for relevant application activities.
+**Claims & verification**
+- Claim an item; the finder asks a verification question, the claimant answers, and the finder verifies or rejects the claim
+- In-app notification bell (claims, matches, admin alerts) with mark-as-read / mark-all-as-read, plus email notifications
 
-## Upcoming Development – Sprint 2
+**Flagging & moderation**
+- Any user can flag a fake/malicious post and can report another user (reason category + description)
+- A post with 3+ flags becomes eligible for admin removal; removal adds a strike to the author, and 3 strikes automatically suspends the account
 
-Sprint 2 focuses on improving item discovery, verification, and recovery.
+**Admin module**
+- All reports view (date, title, description, location, reporter name/email/designation)
+- Flagged reports view with flag counts, remove-with-penalty, and user suspension
+- User management (total strikes, flag / suspend users)
+- User-submitted user reports: review, resolve or dismiss with notes and action taken
+- Overdue view: found items still active after 3+ days, with an "Alert All" email broadcast
+- Admins can post lost/found reports themselves (e.g. an item handed to the librarian)
+- Delete a general report without penalty
 
-- **Cloudinary Image Upload:** Allow users to upload images of lost and found items.
-- **AI-Generated Images:** Explore AI-generated visual assistance for item reporting.
-- **Rule-Based Matching Engine:** Identify potential matches between lost and found reports using item attributes.
-- **Hidden-Field Verification:** Introduce private item details to help verify ownership.
-- **Enhanced Claim Management:** Improve the item claiming and verification workflow.
-- **Administrative Moderation:** Enhance administrative controls for reviewing and managing reports.
+### Not done yet / known limitations
+- **AI image generation** (Stable Diffusion text-to-image for lost items without a photo) is not wired up — only a commented-out `STABILITY_API_KEY` placeholder exists
+- **"Alert All" currently sends only to a hard-coded test address** (`lokey-testing@mgits.ac.in`) in `adminController.js`; it needs to query all users in the college domain before real use
+- The JWT middleware falls back to a default secret if `JWT_SECRET` is unset — always set it
+- No automated tests
+- Limited client-side form validation beyond required fields
 
-## Project Architecture
-
-The application follows a client-server architecture.
-
-- **Client:** React frontend for user interaction.
-- **Server:** Express.js backend for API handling and application logic.
-- **Database:** MongoDB for storing user accounts, item reports, and related information.
-
-## Installation and Setup
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/saiharida/Lost-and-Found-App-for-Campus.git
-cd Lost-and-Found-App-for-Campus
+## Project structure
+```
+client/                 React app (Vite)
+  src/pages/            Dashboard, ReportItem, Profile, Login, Register,
+                        ForgotPassword, AdminLogin, AdminDashboard
+  src/components/       Navbar, NotificationBell, MatchesModal, FlagUserModal,
+                        PrivateRoute, AdminRoute
+  src/context/          AuthContext
+server/
+  models/               User, Item, Report, Notification
+  controllers/          auth, item, user, notification, report, admin
+  routes/               one router per controller
+  middleware/           authMiddleware (protect, requireAdmin), upload (multer)
+  services/             cloudStorageService, notificationService
+  utils/                matcher (scoring), sendEmail
 ```
 
-### 2. Backend Setup
+## Setup
 
+### Prerequisites
+Node.js 18+, a MongoDB instance (local or Atlas), and optionally Cloudinary and Gmail/SMTP credentials for image upload and email.
+
+### 1. Backend
 ```bash
 cd server
 npm install
-```
-
-Create a `.env` file inside the `server` directory and configure the required environment variables.
-
-```env
-PORT=5001
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-```
-
-Add any additional credentials required by the application's configured services.
-
-Start the backend:
-
-```bash
+cp .env.example .env
 npm run dev
 ```
+Runs on http://localhost:5000. Check `GET /api/health` returns `{"status":"ok"}`.
 
-### 3. Frontend Setup
+Environment variables (`server/.env`):
 
-Open another terminal:
+| Variable | Purpose |
+|---|---|
+| `PORT` | Server port (default 5000) |
+| `MONGO_URI` | MongoDB connection string |
+| `JWT_SECRET` | Long random secret for signing tokens |
+| `JWT_EXPIRES_IN` | Token lifetime (default `7d`) |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Image uploads |
+| `EMAIL_SERVICE`, `EMAIL_USER`, `EMAIL_PASS` | Email (OTP, notifications, admin alerts); emails are skipped if unset |
 
+> `.env.example` currently lists only the first four variables — add the Cloudinary and email ones to your `.env`.
+
+### 2. Frontend
 ```bash
 cd client
 npm install
 npm run dev
 ```
+Opens on http://localhost:5173; `/api/*` is proxied to the backend (see `vite.config.js`).
 
-The frontend will run at:
+## API overview
+| Area | Endpoints |
+|---|---|
+| Auth (`/api/auth`) | `POST register`, `login`, `admin-login`, `forgot-password`, `reset-password` |
+| Items (`/api/items`) | `GET /`, `POST /`, `GET /mine`, `GET /claims`, `GET/PUT/DELETE /:id`, `GET /:id/matches`, `POST /:id/claim`, `ask-question`, `answer-question`, `verify-claim`, `reject-claim` |
+| Users (`/api/users`) | `GET/PUT /profile` |
+| Notifications (`/api/notifications`) | `GET /`, `PATCH /read-all`, `PATCH /:id/read` |
+| Reports (`/api/reports`) | `POST /` (any user), `GET /` and `PUT /:reportId/resolve` (admin) |
+| Admin (`/api/admin`, admin only unless noted) | `GET users`, `PUT users/:userId/flag`, `GET reports`, `GET reports/flagged`, `DELETE reports/:itemId`, `DELETE reports/general/:itemId`, `GET overdue-items`, `POST alert-all`, `POST create-report`; `POST items/:itemId/flag` (any logged-in user) |
 
-`http://localhost:5173`
-
-### 4. Backend Health Check
-
-Visit:
-
-`http://localhost:5001/api/health`
-
-A successful response should return:
-
-```json
-{
-  "status": "ok"
-}
-```
-
-## Future Improvements
-
-- Automated unit and integration testing.
-- Improved input validation and error handling.
-- Performance optimization.
-- Enhanced user experience and accessibility.
+## Roadmap
+1. Implement opt-in AI image generation for lost reports without a photo
+2. Make "Alert All" send to every registered campus user
+3. Add automated tests and stronger form validation
+4. Deployment (hosting, production env config)
