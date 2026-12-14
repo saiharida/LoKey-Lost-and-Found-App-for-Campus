@@ -1,56 +1,121 @@
-# Campus Lost & Found — Sprint 1
+# LoKey – Campus Lost & Found Management System
 
-Implements PB1–PB4 from the product backlog: campus-email registration, secure login (bcrypt + JWT), and reporting a lost or found item.
+LoKey is a web-based Campus Lost & Found Management System designed to help students report, search for, and recover lost belongings within a college campus.
 
-## Stack
-- Backend: Node.js, Express, MongoDB (Mongoose), bcryptjs, JWT
-- Frontend: React (Vite), React Router, Axios
+The platform provides a centralized system for managing lost and found reports, improving communication between students, and simplifying the item recovery process.
 
-## What's implemented (Sprint 1)
-- PB1 — Register with campus email (`POST /api/auth/register`)
-- PB2 — Secure login (`POST /api/auth/login`), password hashed with bcrypt, JWT issued
-- PB3 — Report lost item (`POST /api/items`, protected route)
-- PB4 — Report found item (same endpoint, `type: "found"`)
-- Bonus: item listing with lost/found filter (`GET /api/items`), so there's something to demo beyond raw form submission
+## Tech Stack
 
-Not in this sprint (by design, per the backlog): image upload/Cloudinary (PB5), AI-generated images (PB6), matching engine (PB8), hidden-field verification (PB9), claims (PB10+), admin moderation (PB13/14).
+**Frontend**
+- React.js
+- Vite
+- React Router
+- Axios
+- HTML5 and CSS3
 
-## Setup
+**Backend**
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JWT Authentication
+- bcryptjs
 
-### 1. MongoDB
-Use a local MongoDB instance, or a free MongoDB Atlas cluster. You just need a connection string.
+## Implemented Features – Sprint 1
 
-### 2. Backend
+- **User Registration:** Registration using institutional campus email addresses.
+- **Secure Authentication:** Password hashing using bcrypt and JWT-based authentication.
+- **Lost Item Reporting:** Students can report items they have lost.
+- **Found Item Reporting:** Students can report items they have found.
+- **Item Listing:** View reported lost and found items.
+- **Search and Filtering:** Search and filter items based on their details and status.
+- **Role-Based Access:** Separate access for students and administrators.
+- **Claim Verification:** Supports verification during the item recovery process.
+- **User Management:** Administrative functionality for managing users.
+- **Notifications:** Notification functionality for relevant application activities.
+
+## Upcoming Development – Sprint 2
+
+Sprint 2 focuses on improving item discovery, verification, and recovery.
+
+- **Cloudinary Image Upload:** Allow users to upload images of lost and found items.
+- **AI-Generated Images:** Explore AI-generated visual assistance for item reporting.
+- **Rule-Based Matching Engine:** Identify potential matches between lost and found reports using item attributes.
+- **Hidden-Field Verification:** Introduce private item details to help verify ownership.
+- **Enhanced Claim Management:** Improve the item claiming and verification workflow.
+- **Administrative Moderation:** Enhance administrative controls for reviewing and managing reports.
+
+## Project Architecture
+
+The application follows a client-server architecture.
+
+- **Client:** React frontend for user interaction.
+- **Server:** Express.js backend for API handling and application logic.
+- **Database:** MongoDB for storing user accounts, item reports, and related information.
+
+## Installation and Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/saiharida/Lost-and-Found-App-for-Campus.git
+cd Lost-and-Found-App-for-Campus
+```
+
+### 2. Backend Setup
+
 ```bash
 cd server
 npm install
-cp .env.example .env
-# edit .env: set MONGO_URI to your connection string, set JWT_SECRET to any long random string
+```
+
+Create a `.env` file inside the `server` directory and configure the required environment variables.
+
+```env
+PORT=5001
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret
+```
+
+Add any additional credentials required by the application's configured services.
+
+Start the backend:
+
+```bash
 npm run dev
 ```
-Server runs on http://localhost:5000. Check http://localhost:5000/api/health returns `{"status":"ok"}`.
 
-### 3. Frontend
+### 3. Frontend Setup
+
+Open another terminal:
+
 ```bash
 cd client
 npm install
 npm run dev
 ```
-Opens on http://localhost:5173. API calls to `/api/*` are proxied to the backend (see `vite.config.js`).
 
-## Demo script for tomorrow
-1. Show the folder structure and explain the MVC-ish split: `models/` (schema), `controllers/` (logic), `routes/` (endpoints), `middleware/` (JWT auth guard) on the backend.
-2. Register a new account on the frontend — show the campus email + password form.
-3. Open MongoDB Compass (or `mongosh`) and show the `users` collection — point out the password is hashed, not stored in plaintext.
-4. Log out, log back in — show the JWT is stored client-side and sent on subsequent requests (Network tab → Authorization header).
-5. Report a lost item, then a found item.
-6. Show the dashboard listing both, with the lost/found filter.
-7. Mention what's next: Sprint 2 adds Cloudinary image upload, the rule-based matching engine, and the hidden verification field.
+The frontend will run at:
+
+`http://localhost:5173`
+
+### 4. Backend Health Check
+
+Visit:
+
+`http://localhost:5001/api/health`
+
+A successful response should return:
+
+```json
+{
+  "status": "ok"
+}
+```
 
 ## Future Improvements
 
-- Implement automated unit and integration testing.
-- Strengthen frontend and backend input validation.
-- Improve application performance and error handling.
-- Enhance the item-matching mechanism for more accurate results.
-- Introduce additional usability and accessibility improvements.
+- Automated unit and integration testing.
+- Improved input validation and error handling.
+- Performance optimization.
+- Enhanced user experience and accessibility.
